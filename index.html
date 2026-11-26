@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upscale Studio — AI Image &amp; Video Enhancer</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬆️</text></svg>">
+</head>
+<body>
+<div class="bg-orbs"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">⬆</div>
+    <div class="brand-text">
+      <strong>Upscale Studio</strong>
+      <span>AI image &amp; video enhancer · up to 4K</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill pill-live"><i class="dot"></i> 100% local · nothing uploaded</span>
+    <button id="themeToggle" class="icon-btn" title="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage">
+    <div id="dropZone" class="dropzone">
+      <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime" multiple hidden>
+      <div class="dz-inner">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 4 20 10 20"/><polyline points="20 10 20 4 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+        <h1>Enhance images &amp; video to 4K</h1>
+        <p>Drag &amp; drop, paste, or click to browse. AI upscales &amp; sharpens — images (PNG · JPG · WebP) and video (MP4 · WebM · MOV).</p>
+        <div class="dz-buttons">
+          <button id="browseBtn" class="primary-btn">Choose files</button>
+          <button id="sampleBtn" class="soft-btn">Sample image ✨</button>
+          <button id="sampleVidBtn" class="soft-btn">Sample video 🎬</button>
+        </div>
+        <div class="dz-hint">A neural super-resolution model runs privately on your device.</div>
+      </div>
+    </div>
+
+    <div id="viewer" class="viewer hidden">
+      <div class="viewer-head">
+        <div class="vh-title" id="vhName">image.png</div>
+        <div class="seg" id="viewModes">
+          <button data-mode="slider" class="active">Slider</button>
+          <button data-mode="side">Side&nbsp;by&nbsp;side</button>
+          <button data-mode="result">Result</button>
+        </div>
+      </div>
+
+      <div class="compare-wrap" id="compareWrap">
+        <div class="compare" id="compare">
+          <img id="afterImg" class="cmp-img" alt="upscaled">
+          <div class="cmp-clip" id="cmpClip"><img id="beforeImg" class="cmp-img" alt="original"></div>
+          <div class="cmp-handle" id="cmpHandle"><span class="cmp-line"></span><span class="cmp-grip">⇔</span></div>
+          <div class="cmp-tag cmp-tag-l">Original</div>
+          <div class="cmp-tag cmp-tag-r">Enhanced</div>
+        </div>
+        <div class="sidebyside hidden" id="sideBySide">
+          <figure><img id="sbsBefore" alt="original"><figcaption>Original</figcaption></figure>
+          <figure><img id="sbsAfter" alt="upscaled"><figcaption>Enhanced</figcaption></figure>
+        </div>
+        <div class="resultonly hidden" id="resultOnly"><img id="resultImg" alt="result"></div>
+
+        <div class="videocompare hidden" id="videoCompare">
+          <figure><video id="vidBefore" playsinline muted loop></video><figcaption>Original</figcaption></figure>
+          <figure><video id="vidAfter" playsinline muted loop></video><figcaption><span class="ok-dot"></span>Enhanced</figcaption></figure>
+        </div>
+
+        <div class="vidprogress hidden" id="progOverlay">
+          <div class="vp-ring"><svg viewBox="0 0 120 120"><circle class="vp-bg" cx="60" cy="60" r="52"/><circle class="vp-fg" id="vpFg" cx="60" cy="60" r="52"/></svg><span id="vpPct">0%</span></div>
+          <div class="vp-label" id="vpLabel">Loading AI model…</div>
+          <div class="vp-hint" id="vpHint">Runs privately on your device.</div>
+        </div>
+      </div>
+
+      <div class="controls2" id="controls">
+        <div class="scalepick">
+          <span class="lbl">Scale</span>
+          <div class="scale-seg" id="scaleSeg">
+            <button data-s="2" class="active">2×</button>
+            <button data-s="3">3×</button>
+            <button data-s="4">4×</button>
+          </div>
+        </div>
+        <div class="dimchip" id="dimChip">—</div>
+        <span class="warn-chip hidden" id="vidWarn">⏱ Video upscaling is heavy — short clips recommended</span>
+        <div class="ctl-spacer" style="flex:1"></div>
+        <button id="playBothBtn" class="soft-btn hidden">▶ Play both</button>
+        <button id="downloadBtn" class="primary-btn">Download</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="side-card">
+      <div class="side-card-head"><h2>Queue</h2><div class="queue-stat" id="queueStat">0 files</div></div>
+      <div class="queue" id="queue">
+        <div class="queue-empty" id="queueEmpty"><span>🖼️</span><p>Your enhanced files appear here. Click one to compare.</p></div>
+      </div>
+      <div class="side-card-foot">
+        <button id="addMoreBtn" class="soft-btn full">+ Add files</button>
+        <button id="downloadAllBtn" class="primary-btn full" disabled>⬇ Download all (.zip)</button>
+        <button id="clearBtn" class="ghost-btn full">Clear queue</button>
+      </div>
+    </div>
+    <div class="side-card compact">
+      <h2>Why Upscale Studio</h2>
+      <ul class="how">
+        <li><b>Real super-resolution</b> — a neural model reconstructs detail, not just a blurry stretch.</li>
+        <li><b>Up to 4×</b> — turn small or old photos into crisp, print-ready images.</li>
+        <li><b>Images &amp; video</b> — enhance photos instantly; upscale short clips frame-by-frame to MP4.</li>
+        <li><b>100% private</b> — the AI runs in your browser. Files never leave your device.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast"></div>
+<div id="veil" class="veil hidden"><div class="spinner"></div><span id="veilText">Loading…</span></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
