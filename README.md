@@ -1,6 +1,6 @@
 # Upscale Studio
 
-**Live demo → https://upscale-studio.vercel.app**
+**Live demo → https://cj-upscale-studio.vercel.app**
 
 AI image & video enhancer that runs **100% in your browser** — nothing is uploaded. Real super-resolution (ESRGAN-slim via TensorFlow.js), not a blurry stretch.
 
